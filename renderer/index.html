@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>지식 베이스</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@400;500;600;700&family=Noto+Sans+KR:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- 커스텀 타이틀바 -->
+  <div class="titlebar" id="titlebar">
+    <div class="titlebar-left">
+      <span class="app-logo">✦</span>
+      <span class="app-name">지식 베이스</span>
+    </div>
+    <div class="titlebar-drag"></div>
+    <div class="titlebar-controls">
+      <button class="tb-btn" id="btn-minimize" title="최소화">
+        <svg width="10" height="1" viewBox="0 0 10 1"><rect width="10" height="1" fill="currentColor"/></svg>
+      </button>
+      <button class="tb-btn" id="btn-maximize" title="최대화">
+        <svg width="10" height="10" viewBox="0 0 10 10"><rect width="9" height="9" x=".5" y=".5" fill="none" stroke="currentColor"/></svg>
+      </button>
+      <button class="tb-btn tb-btn-close" id="btn-close" title="닫기">
+        <svg width="10" height="10" viewBox="0 0 10 10"><path d="M1 1l8 8M9 1L1 9" stroke="currentColor" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+  </div>
+
+  <!-- 메인 레이아웃 -->
+  <div class="layout">
+
+    <!-- 사이드바 -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <span class="sidebar-title">파일</span>
+        <span class="badge" id="file-count">0</span>
+      </div>
+
+      <div class="search-wrap">
+        <svg class="search-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+        </svg>
+        <input class="search-input" id="search-input" type="text" placeholder="검색...">
+      </div>
+
+      <div class="file-list" id="file-list">
+        <div class="loading-state">
+          <div class="spinner"></div>
+          <span>분석 중...</span>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="refresh-btn" id="btn-refresh">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/>
+            <path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/>
+            <path d="M8 16H3v5"/>
+          </svg>
+          다시 분석
+        </button>
+      </div>
+    </aside>
+
+    <!-- 그래프 영역 -->
+    <main class="graph-area">
+      <div id="graph-container"></div>
+
+      <!-- 그래프 컨트롤 -->
+      <div class="graph-controls">
+        <button class="ctrl-btn" id="btn-center" title="중앙으로">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9" stroke-dasharray="2 4"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" id="btn-zoom-in" title="확대">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M11 8v6M8 11h6"/>
+          </svg>
+        </button>
+        <button class="ctrl-btn" id="btn-zoom-out" title="축소">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35M8 11h6"/>
+          </svg>
+        </button>
+      </div>
+
+      <!-- 노드 수 표시 -->
+      <div class="graph-stats" id="graph-stats"></div>
+
+      <!-- 빈 상태 -->
+      <div class="empty-state" id="empty-state" style="display:none">
+        <div class="empty-emoji">📂</div>
+        <div class="empty-title">아직 파일이 없어요</div>
+        <div class="empty-desc">"새 폴더"에 .txt 또는 .md 파일을 추가하면<br>자동으로 지식그래프가 만들어져요</div>
+      </div>
+    </main>
+
+    <!-- 디테일 패널 -->
+    <aside class="detail-panel" id="detail-panel">
+      <div class="detail-empty" id="detail-empty">
+        <div class="detail-empty-icon">✦</div>
+        <div class="detail-empty-text">노드를 클릭하면<br>내용이 표시돼요</div>
+      </div>
+
+      <div class="detail-content" id="detail-content" style="display:none">
+        <div class="detail-header">
+          <div class="detail-title" id="detail-title"></div>
+          <div class="detail-file" id="detail-file"></div>
+        </div>
+
+        <div class="detail-tags" id="detail-tags"></div>
+        <div class="detail-keywords" id="detail-keywords"></div>
+
+        <div class="detail-body" id="detail-body"></div>
+
+        <div class="detail-connections" id="detail-connections"></div>
+
+        <div class="detail-actions">
+          <button class="action-btn primary" id="btn-open-file">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+              <polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+            </svg>
+            파일 열기
+          </button>
+          <button class="action-btn" id="btn-reveal-file">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 3h6l2 3h10a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1H3a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1z"/>
+            </svg>
+            탐색기
+          </button>
+        </div>
+      </div>
+    </aside>
+
+  </div>
+
+  <!-- 토스트 알림 -->
+  <div class="toast" id="toast"></div>
+
+  <script src="../node_modules/d3/dist/d3.min.js"></script>
+  <script src="graph.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

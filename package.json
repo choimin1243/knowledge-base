@@ -1,0 +1,22 @@
+{
+  "name": "knowledge-base",
+  "version": "1.0.0",
+  "description": "로컬 지식베이스",
+  "main": "main.js",
+  "scripts": {
+    "start": "node server.js",
+    "electron": "electron ."
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.99.0",
+    "adm-zip": "^0.5.17",
+    "chokidar": "^3.5.3",
+    "d3": "^7.9.0",
+    "express": "^5.2.1",
+    "gray-matter": "^4.0.3",
+    "ws": "^8.21.0"
+  },
+  "devDependencies": {
+    "electron": "^28.3.3"
+  }
+}
