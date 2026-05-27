@@ -1,6 +1,29 @@
 const fs = require('fs')
 const { parseHwpx } = require('./hwpxParser')
 
+async function parsePdf(filePath) {
+  try {
+    const pdfParse = require('pdf-parse')
+    const buf = fs.readFileSync(filePath)
+    const data = await pdfParse(buf)
+    return data.text?.trim() || null
+  } catch (e) {
+    console.error(`pdf parse error [${require('path').basename(filePath)}]:`, e.message)
+    return null
+  }
+}
+
+async function parsePptx(filePath) {
+  try {
+    const officeParser = require('officeparser')
+    const text = await officeParser.parseOfficeAsync(filePath)
+    return text?.trim() || null
+  } catch (e) {
+    console.error(`pptx parse error [${require('path').basename(filePath)}]:`, e.message)
+    return null
+  }
+}
+
 const STOPWORDS = new Set([
   'the','a','an','and','or','but','in','on','at','to','for','of','with','by',
   'from','is','are','was','were','be','been','has','have','had','do','does',
@@ -101,10 +124,20 @@ function parsePlainText(content, fileInfo) {
   })
 }
 
-function parseFile(fileInfo) {
+async function parseFile(fileInfo) {
   try {
     if (fileInfo.ext === '.hwpx') {
       const content = parseHwpx(fileInfo.path)
+      if (!content) return []
+      return parsePlainText(content, fileInfo)
+    }
+    if (fileInfo.ext === '.pdf') {
+      const content = await parsePdf(fileInfo.path)
+      if (!content) return []
+      return parsePlainText(content, fileInfo)
+    }
+    if (fileInfo.ext === '.pptx') {
+      const content = await parsePptx(fileInfo.path)
       if (!content) return []
       return parsePlainText(content, fileInfo)
     }

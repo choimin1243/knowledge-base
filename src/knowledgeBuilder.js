@@ -9,7 +9,7 @@ async function scanAndBuild(folderPath) {
   const fileGroups = {}
 
   for (const file of files) {
-    const chunks = parseFile(file)
+    const chunks = await parseFile(file)
     if (!chunks.length) continue
     allChunks.push(...chunks)
     fileGroups[file.path] = chunks.map(c => c.id)

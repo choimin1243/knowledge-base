@@ -1,7 +1,7 @@
 const fs = require('fs')
 const path = require('path')
 
-const SUPPORTED = new Set(['.txt', '.md', '.markdown', '.hwpx'])
+const SUPPORTED = new Set(['.txt', '.md', '.markdown', '.hwpx', '.pdf', '.pptx'])
 
 function scanFolder(folderPath) {
   if (!fs.existsSync(folderPath)) return []

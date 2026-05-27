@@ -201,8 +201,8 @@ function renderFileList(files) {
     return
   }
 
-  const icons = { '.md': '📝', '.markdown': '📝', '.txt': '📄', '.hwpx': '📋' }
-  const colors = { '.md': '#8b5cf6', '.markdown': '#8b5cf6', '.txt': '#3b82f6', '.hwpx': '#d97706' }
+  const icons = { '.md': '📝', '.markdown': '📝', '.txt': '📄', '.hwpx': '📋', '.pdf': '🔴', '.pptx': '🟠' }
+  const colors = { '.md': '#8b5cf6', '.markdown': '#8b5cf6', '.txt': '#3b82f6', '.hwpx': '#d97706', '.pdf': '#ef4444', '.pptx': '#f97316' }
 
   list.innerHTML = files.map(f => `
     <div class="file-item" data-path="${esc(f.path)}">
@@ -228,7 +228,7 @@ function renderFileList(files) {
 
 // ─── 디테일 ───
 function showDetail(node, connections) {
-  const colors = { '.md': '#8b5cf6', '.markdown': '#8b5cf6', '.txt': '#3b82f6', '.hwpx': '#d97706' }
+  const colors = { '.md': '#8b5cf6', '.markdown': '#8b5cf6', '.txt': '#3b82f6', '.hwpx': '#d97706', '.pdf': '#ef4444', '.pptx': '#f97316' }
   const color = colors[node.ext] || '#059669'
 
   const tagsHtml = node.tags?.length
@@ -448,7 +448,7 @@ function renderSearchResults(query, filter) {
 function renderResultList(nodes, query, sectionLabel) {
   const resultsEl = document.getElementById('sdlg-results')
   const icons = { '.md': '📝', '.markdown': '📝', '.txt': '📄', '.hwpx': '📋' }
-  const colors = { '.md': '#8b5cf6', '.txt': '#3b82f6', '.hwpx': '#d97706', '.markdown': '#8b5cf6' }
+  const colors = { '.md': '#8b5cf6', '.txt': '#3b82f6', '.hwpx': '#d97706', '.markdown': '#8b5cf6', '.pdf': '#ef4444', '.pptx': '#f97316' }
 
   const items = nodes.map((node, i) => {
     const icon = icons[node.ext] || '📄'
@@ -653,7 +653,7 @@ async function sendAIQuestion() {
 function renderAISources(sources) {
   const el = document.getElementById('ai-sources')
   if (!sources?.length) return
-  const icons = { '.md': '📝', '.txt': '📄', '.hwpx': '📋', '.markdown': '📝' }
+  const icons = { '.md': '📝', '.txt': '📄', '.hwpx': '📋', '.markdown': '📝', '.pdf': '🔴', '.pptx': '🟠' }
   el.innerHTML = '<span style="font-size:10px;color:var(--t3);align-self:center">출처:</span>' +
     sources.map(s => {
       const ext = '.' + s.fileName.split('.').pop()
