@@ -1,0 +1,4 @@
+interface:
+  display_name: "Knowledge Base"
+  short_description: "Install, run, and repair the local HWP/HWPX knowledge graph app."
+  default_prompt: "Install and run the local knowledge-base app, verify HWP/HWPX scanning, and fix search or RAG answer issues."

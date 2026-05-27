@@ -1,5 +1,6 @@
 const fs = require('fs')
 const { parseHwpx } = require('./hwpxParser')
+const { parseHwp } = require('./hwpParser')
 
 async function parsePdf(filePath) {
   try {
@@ -138,6 +139,11 @@ async function parseFile(fileInfo) {
     }
     if (fileInfo.ext === '.pptx') {
       const content = await parsePptx(fileInfo.path)
+      if (!content) return []
+      return parsePlainText(content, fileInfo)
+    }
+    if (fileInfo.ext === '.hwp') {
+      const content = parseHwp(fileInfo.path)
       if (!content) return []
       return parsePlainText(content, fileInfo)
     }
