@@ -53,6 +53,7 @@ function broadcast(msg) {
 }
 
 // ─── File Watcher ───
+const WATCH_EXTS = new Set(['.txt', '.md', '.markdown', '.hwpx', '.pdf', '.pptx'])
 let currentWatcher = null
 
 function setupWatcher(folderPath) {
@@ -68,22 +69,30 @@ function setupWatcher(folderPath) {
       ignored: /(^|[\/\\])\../,
       persistent: true,
       ignoreInitial: true,
-      awaitWriteFinish: { stabilityThreshold: 600 }
+      depth: 0,
+      // 파일 쓰기 완료 후 이벤트 발생 (PDF/PPTX 대용량 파일 대응)
+      awaitWriteFinish: { stabilityThreshold: 2000, pollInterval: 100 }
     })
 
-    const rescan = debounce(async () => {
+    const rescan = debounce(async (filePath) => {
       try {
         const data = await scanAndBuild(currentFolder)
         broadcast({ type: 'graph-updated', data })
-        broadcast({ type: 'toast', message: '지식베이스가 업데이트되었어요 ✨' })
+        const name = filePath ? path.basename(filePath) : '파일'
+        broadcast({ type: 'toast', message: `📄 ${name} 반영됐어요 ✨` })
       } catch (e) {
         console.error('Rescan error:', e.message)
       }
-    }, 1200)
+    }, 500)
 
-    currentWatcher.on('add', rescan)
-    currentWatcher.on('change', rescan)
-    currentWatcher.on('unlink', rescan)
+    const onChanged = (filePath) => {
+      if (!WATCH_EXTS.has(path.extname(filePath).toLowerCase())) return
+      rescan(filePath)
+    }
+
+    currentWatcher.on('add', onChanged)
+    currentWatcher.on('change', onChanged)
+    currentWatcher.on('unlink', onChanged)
     console.log(`  👁  폴더 감시 중: ${folderPath}`)
   } catch (e) {
     console.warn('Watcher error:', e.message)
